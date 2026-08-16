@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Imagineering Draft</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Spline+Sans:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0E1F2E; --parch:#F0E6D2; --dim:#A9B6C0;
+  --signal:#E2542C; --brass:#E0A93B; --lagoon:#2FA894; --danger:#C2372A;
+  --line:rgba(240,230,210,.18);
+  --card:rgba(240,230,210,.06);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:radial-gradient(ellipse at 15% -8%,#1D4260 0%,transparent 55%),
+             radial-gradient(ellipse at 95% 2%,#17544C 0%,transparent 42%), var(--ink);
+  background-attachment:fixed;
+  color:var(--parch);font-family:'Spline Sans',system-ui,sans-serif;
+  font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;cursor:pointer;border-radius:3px}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:22px 16px 130px}
+
+/* masthead */
+.eyebrow{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--brass);margin:0 0 6px}
+h1{font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:800;
+  font-size:clamp(40px,13vw,72px);line-height:.85;margin:0;text-transform:uppercase}
+h1 em{font-style:normal;color:var(--signal)}
+.sub{color:var(--dim);font-size:14px;margin:12px 0 0}
+
+/* how it works */
+.how{margin:20px 0 26px;padding:14px 16px;border:1px solid var(--line);background:var(--card)}
+.how p{margin:0 0 8px;font-family:'Space Mono',monospace;font-size:10px;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--brass)}
+.how ol{margin:0;padding-left:20px;font-size:14px;color:var(--dim)}
+.how li{margin:4px 0}
+.how b{color:var(--parch);font-weight:500}
+
+/* budget bar - fixed bottom on mobile */
+.bar{
+  position:fixed;left:0;right:0;bottom:0;z-index:40;
+  background:rgba(11,25,37,.97);backdrop-filter:blur(12px);
+  border-top:1px solid var(--line);
+  padding:11px 16px calc(11px + env(safe-area-inset-bottom));
+}
+.bar-row{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.bar-num{flex:1;min-width:0}
+.bar-lab{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--dim);display:block}
+.bar-val{font-family:'Space Mono',monospace;font-weight:700;font-size:19px;color:var(--lagoon)}
+.bar-val.over{color:var(--danger)}
+.track{height:6px;background:rgba(240,230,210,.14);margin-top:6px;overflow:hidden}
+.fill{height:100%;width:0;background:linear-gradient(90deg,var(--lagoon),var(--brass));transition:width .3s}
+.fill.over{background:var(--danger)}
+.btn{background:var(--signal);color:#fff;border:none;padding:13px 18px;
+  font-weight:600;font-size:14px;white-space:nowrap}
+.btn:active{background:#F0663C}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--dim);padding:11px 14px}
+
+h2{font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:600;
+  text-transform:uppercase;letter-spacing:.05em;font-size:24px;margin:0 0 12px}
+
+/* roster rows */
+.slot{
+  display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  background:var(--card);border:1px dashed var(--line);color:inherit;
+  padding:14px;margin-bottom:8px;min-height:66px;
+}
+.slot.filled{border-style:solid;border-color:rgba(47,168,148,.55);background:rgba(47,168,148,.10)}
+.slot-main{flex:1;min-width:0}
+.slot-name{font-family:'Space Mono',monospace;font-size:9.5px;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--brass);display:block;margin-bottom:3px}
+.slot-pick{font-family:'Big Shoulders Display',Impact,sans-serif;font-size:24px;
+  line-height:1.05;text-transform:uppercase;font-weight:600;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot-empty{color:rgba(240,230,210,.42);font-size:14px}
+.slot-rule{font-size:12px;color:rgba(240,230,210,.4)}
+.slot-right{text-align:right;font-family:'Space Mono',monospace;font-size:13px;color:var(--lagoon)}
+.slot-add{color:var(--signal);font-weight:600;font-size:22px;line-height:1}
+.release{background:none;border:none;color:var(--dim);font-size:11px;padding:6px 0 0;
+  text-decoration:underline;text-underline-offset:3px;display:block;margin-left:auto}
+
+/* picker sheet */
+.sheet{
+  position:fixed;inset:0;z-index:60;background:#0B1925;
+  display:flex;flex-direction:column;transform:translateY(100%);
+  transition:transform .28s cubic-bezier(.2,.8,.2,1);visibility:hidden;
+}
+.sheet.open{transform:translateY(0);visibility:visible}
+.sheet-head{padding:16px 16px 12px;border-bottom:1px solid var(--line);flex:none;
+  padding-top:calc(16px + env(safe-area-inset-top))}
+.sheet-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.sheet-for{font-family:'Space Mono',monospace;font-size:9.5px;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--brass)}
+.sheet-title{font-family:'Big Shoulders Display',Impact,sans-serif;font-size:30px;
+  text-transform:uppercase;line-height:1;margin:3px 0 0;font-weight:800}
+.sheet-note{font-size:12.5px;color:var(--dim);margin:8px 0 0}
+.close{background:none;border:1px solid var(--line);color:var(--parch);
+  font-size:20px;line-height:1;padding:8px 12px;flex:none}
+.search{width:100%;margin-top:12px;background:rgba(240,230,210,.08);
+  border:1px solid var(--line);color:var(--parch);padding:12px;font-size:16px;border-radius:3px}
+.search::placeholder{color:rgba(240,230,210,.4)}
+.sheet-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:0 16px calc(24px + env(safe-area-inset-bottom))}
+.grp{position:sticky;top:0;background:#0B1925;padding:16px 0 7px;z-index:1;
+  display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+  border-bottom:1px solid var(--line)}
+.grp h3{font-family:'Big Shoulders Display',Impact,sans-serif;font-size:19px;margin:0;
+  text-transform:uppercase;letter-spacing:.04em;font-weight:800}
+.grp span{font-family:'Space Mono',monospace;font-size:10px;color:var(--dim)}
+.ip{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;
+  background:none;border:none;border-bottom:1px solid rgba(240,230,210,.09);
+  color:inherit;text-align:left;padding:14px 2px;font-size:15px;min-height:54px}
+.ip:active:not(:disabled){background:rgba(240,230,210,.09)}
+.ip:disabled{opacity:.3}
+.ip .why{display:block;font-family:'Space Mono',monospace;font-size:9.5px;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--lagoon);margin-top:3px}
+.ip .why.warn{color:var(--signal)}
+.price{font-family:'Space Mono',monospace;font-size:15px;color:var(--brass);white-space:nowrap}
+.empty{padding:40px 0;text-align:center;color:var(--dim);font-size:14px}
+
+/* verdict */
+.verdict{margin-top:32px;border:1px solid var(--brass);background:rgba(224,169,59,.07);padding:20px;display:none}
+.verdict.show{display:block}
+.score-cap{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--dim);margin:0}
+.score-big{font-family:'Big Shoulders Display',Impact,sans-serif;font-size:64px;
+  line-height:.85;color:var(--brass);font-weight:800;margin:6px 0 0}
+.lines{margin:16px 0 0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.lines li{display:flex;justify-content:space-between;gap:14px;padding:9px 0;
+  border-bottom:1px solid rgba(240,230,210,.1);font-size:14px}
+.lines b{font-family:'Space Mono',monospace;white-space:nowrap}
+.pos{color:var(--lagoon)}.neg{color:var(--signal)}
+.take{margin-top:14px;font-size:14px}
+@media (min-width:700px){
+  .sheet{inset:auto;left:50%;top:50%;transform:translate(-50%,-45%) scale(.97);
+    width:660px;height:82vh;border:1px solid var(--line);opacity:0}
+  .sheet.open{transform:translate(-50%,-50%) scale(1);opacity:1}
+  .scrim{position:fixed;inset:0;background:rgba(6,14,20,.7);z-index:55;
+    opacity:0;visibility:hidden;transition:opacity .25s}
+  .scrim.open{opacity:1;visibility:visible}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Fantasy Park Build · Season One</p>
+  <h1>The Imagineering <em>Draft</em></h1>
+  <p class="sub">$500M. Eight slots. Every property priced on brand pull, ride convertibility, and merch tail.</p>
+
+  <div class="how">
+    <p>How it works</p>
+    <ol>
+      <li>Tap any <b>open slot</b> below to see the draft board.</li>
+      <li>Tap a property to <b>draft it</b> into that slot.</li>
+      <li>Fill all eight, then hit <b>Score my park</b>.</li>
+    </ol>
+  </div>
+
+  <h2>Your roster</h2>
+  <div id="slots"></div>
+
+  <section class="verdict" id="verdict" aria-live="polite">
+    <p class="score-cap">Final park score</p>
+    <div class="score-big" id="scoreval">—</div>
+    <ul class="lines" id="lines"></ul>
+    <p class="take" id="take"></p>
+    <button class="btn ghost" id="reset" style="margin-top:16px">Start over</button>
+  </section>
+</div>
+
+<div class="bar">
+  <div class="bar-row">
+    <div class="bar-num">
+      <span class="bar-lab">Budget left · <span id="filled">0/8 slots</span></span>
+      <span class="bar-val" id="remain">$500M</span>
+      <div class="track"><div class="fill" id="fill"></div></div>
+    </div>
+    <button class="btn" id="score">Score my park</button>
+  </div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Draft board">
+  <div class="sheet-head">
+    <div class="sheet-top">
+      <div>
+        <div class="sheet-for">Drafting for</div>
+        <div class="sheet-title" id="sheetTitle">Anchor E-Ticket</div>
+      </div>
+      <button class="close" id="close" aria-label="Close draft board">✕</button>
+    </div>
+    <p class="sheet-note" id="sheetNote"></p>
+    <input class="search" id="search" type="search" placeholder="Search 60 properties" aria-label="Search properties">
+  </div>
+  <div class="sheet-body" id="board"></div>
+</div>
+
+<script>
+const CAP=500;
+const SLOTS=[
+ {id:'anchor',name:'Anchor E-Ticket',rule:'The headliner'},
+ {id:'second',name:'Second E-Ticket',rule:'The other reason they come'},
+ {id:'dark',name:'Dark Ride',rule:'Indoor, family, high capacity'},
+ {id:'thrill',name:'Thrill',rule:'Coaster or drop'},
+ {id:'kids',name:'Kids’ Land',rule:'Under-8 real estate'},
+ {id:'show',name:'Show / Spectacular',rule:'Nighttime or stage'},
+ {id:'retail',name:'Dining & Retail',rule:'Owns food and merch'},
+ {id:'sleeper',name:'Sleeper Pick',rule:'Must cost under $30M',max:29}
+];
+const CLASSES=[
+ {name:'Anchor Class',note:'$130M+',ips:[
+  ['Star Wars',178,'Highest ceiling'],['Marvel (Avengers tier)',165,'Rights-limited in Orlando'],
+  ['Frozen',148,'Volatile'],['Toy Story',141,'Best capacity per dollar'],
+  ['Avatar',136,'Weak merch attach'],['The Lion King',132,'Show, not ride']]},
+ {name:'Headliner Class',note:'$85–130M',ips:[
+  ['Pirates of the Caribbean',124,'Evergreen'],['Moana',118,''],['Encanto',112,'Volatile'],
+  ['Zootopia',108,'Volatile'],['Monsters, Inc.',103,''],['Inside Out',99,''],
+  ['Finding Nemo',96,''],['Cars',94,''],['The Incredibles',91,''],['Up',87,'']]},
+ {name:'Solid Starter Class',note:'$55–85M',ips:[
+  ['The Little Mermaid',82,''],['Tangled',79,''],['Aladdin',77,''],['Coco',75,''],
+  ['Beauty and the Beast',73,''],['Big Hero 6',70,''],['Winnie the Pooh',68,'Evergreen'],
+  ['Peter Pan',66,''],['Wreck-It Ralph',63,''],['Alice in Wonderland',61,''],
+  ['Ratatouille',59,''],['WALL-E',57,''],['Mulan',56,'']]},
+ {name:'Depth Class',note:'$30–55M',ips:[
+  ['The Muppets',53,''],['The Jungle Book',51,''],['Sleeping Beauty',49,'Evergreen'],
+  ['Snow White',47,'Evergreen'],['Cinderella',46,'Evergreen'],['Hercules',44,''],
+  ['Pocahontas',42,''],['Brave',41,''],['Lilo & Stitch',39,''],['A Bug’s Life',37,''],
+  ['Tarzan',36,''],['Dumbo',34,''],['Pinocchio',32,''],['Bambi',30,'']]},
+ {name:'Sleeper Class',note:'Under $30M · 2.2× merch',ips:[
+  ['The Emperor’s New Groove',28,''],['Atlantis: The Lost Empire',26,''],['Robin Hood',25,''],
+  ['DuckTales',24,''],['Treasure Planet',22,''],['Gargoyles',21,''],
+  ['The Great Mouse Detective',19,''],['The Rescuers Down Under',18,''],
+  ['Meet the Robinsons',17,''],['Oliver & Company',15,''],['The Black Cauldron',14,''],
+  ['The Sword in the Stone',13,''],['Home on the Range',12,'']]},
+ {name:'Free Agents',note:'Original Imagineering IP',ips:[
+  ['Haunted Mansion',15,'Evergreen'],['Figment',11,''],
+  ['Society of Explorers and Adventurers',9,''],['Country Bears',7,''],
+  ['Enchanted Tiki Room',6,'Evergreen']]}
+];
+const VOLATILE=['Encanto','Zootopia','Frozen'];
+const EVERGREEN=['Pirates of the Caribbean','Haunted Mansion','Winnie the Pooh','Snow White','Cinderella','Sleeping Beauty','Enchanted Tiki Room'];
+
+let picks={}, active='anchor';
+const $=i=>document.getElementById(i);
+const spend=()=>Object.values(picks).reduce((s,p)=>s+p.price,0);
+const taken=n=>Object.values(picks).some(p=>p.name===n);
+
+function renderSlots(){
+  $('slots').innerHTML=SLOTS.map(s=>{
+    const p=picks[s.id];
+    return `<button class="slot ${p?'filled':''}" data-slot="${s.id}">
+      <div class="slot-main">
+        <span class="slot-name">${s.name}</span>
+        ${p?`<div class="slot-pick">${p.name}</div>`
+           :`<div class="slot-empty">Tap to draft</div><div class="slot-rule">${s.rule}</div>`}
+      </div>
+      <div class="slot-right">${p?`$${p.price}M<span class="release" data-release="${s.id}">Release</span>`:'<span class="slot-add">+</span>'}</div>
+    </button>`;
+  }).join('');
+}
+function renderLedger(){
+  const left=CAP-spend(), over=left<0;
+  $('remain').textContent=(over?'−$':'$')+Math.abs(left)+'M';
+  $('remain').classList.toggle('over',over);
+  $('fill').style.width=Math.min(100,spend()/CAP*100)+'%';
+  $('fill').classList.toggle('over',over);
+  $('filled').textContent=Object.keys(picks).length+'/8 slots';
+}
+function renderBoard(){
+  const q=$('search').value.trim().toLowerCase();
+  const slot=SLOTS.find(s=>s.id===active), left=CAP-spend()+(picks[active]?picks[active].price:0);
+  $('sheetTitle').textContent=slot.name;
+  $('sheetNote').textContent=slot.max
+    ? `Only properties under $30M. $${left}M available.`
+    : `${slot.rule}. $${left}M available.`;
+  let html='';
+  CLASSES.forEach(c=>{
+    const items=c.ips.filter(([n])=>n.toLowerCase().includes(q));
+    if(!items.length)return;
+    html+=`<div class="grp"><h3>${c.name}</h3><span>${c.note}</span></div>`;
+    items.forEach(([n,price,tag])=>{
+      const isTaken=taken(n)&&!(picks[active]&&picks[active].name===n);
+      const tooBig=slot.max&&price>slot.max;
+      const noRoom=price>left;
+      const dis=isTaken||tooBig||noRoom;
+      let why=tag,warn=false;
+      if(isTaken){why='Already drafted';warn=true}
+      else if(tooBig){why='Over the $30M sleeper limit';warn=true}
+      else if(noRoom){why='Over budget';warn=true}
+      html+=`<button class="ip" data-name="${n}" data-price="${price}" ${dis?'disabled':''}>
+        <span>${n}${why?`<span class="why ${warn?'warn':''}">${why}</span>`:''}</span>
+        <span class="price">$${price}M</span></button>`;
+    });
+  });
+  $('board').innerHTML=html||'<p class="empty">No properties match that search.</p>';
+  $('board').scrollTop=0;
+}
+function render(){renderSlots();renderLedger();}
+
+function openSheet(id){
+  active=id; $('search').value=''; renderBoard();
+  $('sheet').classList.add('open'); $('scrim').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeSheet(){
+  $('sheet').classList.remove('open'); $('scrim').classList.remove('open');
+  document.body.style.overflow='';
+}
+
+document.addEventListener('click',e=>{
+  const rel=e.target.closest('[data-release]');
+  if(rel){e.stopPropagation();delete picks[rel.dataset.release];$('verdict').classList.remove('show');render();return}
+  const slot=e.target.closest('[data-slot]');
+  if(slot){openSheet(slot.dataset.slot);return}
+  const ip=e.target.closest('.ip');
+  if(ip&&!ip.disabled){
+    picks[active]={name:ip.dataset.name,price:+ip.dataset.price};
+    $('verdict').classList.remove('show');
+    render();closeSheet();return;
+  }
+  if(e.target.id==='close'||e.target.id==='scrim')closeSheet();
+});
+$('search').addEventListener('input',renderBoard);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+$('reset').addEventListener('click',()=>{
+  picks={};$('verdict').classList.remove('show');render();
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+
+$('score').addEventListener('click',()=>{
+  const v=$('verdict'),n=Object.keys(picks).length;
+  v.classList.add('show');
+  if(n<8){
+    $('scoreval').textContent='—';$('lines').innerHTML='';
+    $('take').textContent=`Fill all eight slots first — ${8-n} still open.`;
+    v.scrollIntoView({behavior:'smooth',block:'center'});return;
+  }
+  const left=CAP-spend(),lines=[];let total=0;
+  const add=(l,p)=>{lines.push([l,p]);total+=p};
+  add('Base attraction value (8 picks)',Math.round(Object.values(picks).reduce((s,p)=>s+Math.pow(p.price,.78),0)));
+  if(picks.anchor.price>130)add(`Capacity penalty — ${picks.anchor.name} needs 2,000/hr`,-30);
+  const sl=picks.sleeper;
+  add(`Sleeper multiplier — ${sl.name}`,Math.round((30-sl.price)*2.2+18));
+  const ever=Object.values(picks).filter(p=>EVERGREEN.includes(p.name)).length;
+  if(ever)add(`Evergreen holdings (${ever})`,ever*12);
+  const vol=Object.values(picks).filter(p=>VOLATILE.includes(p.name)).length;
+  if(vol)add(`Volatility hit (${vol})`,vol*-15);
+  add(`Cap space returned ($${left}M × 0.4)`,Math.round(left*.4));
+  const pr=Object.values(picks).map(p=>p.price).sort((a,b)=>b-a),t2=pr[0]+pr[1];
+  if(t2>280)add('Top-heavy — bottom six are thin',-22);
+  else if(t2<180)add('Balanced spend across the park',25);
+  $('scoreval').textContent=total;
+  $('lines').innerHTML=lines.map(([l,p])=>`<li><span>${l}</span><b class="${p>0?'pos':p<0?'neg':''}">${p>0?'+':''}${p}</b></li>`).join('');
+  $('take').textContent = total>=320
+    ? 'This park opens to a two-hour wait and stays there. The sleeper is doing real work and you left enough for a second gate.'
+    : total>=240 ? 'Solid park. The anchor carries it — check whether your bottom four slots survive a rainy Tuesday.'
+    : total>=160 ? 'Serviceable. You paid headliner prices for headliner names; the scoring rewards value further down the board.'
+    : 'Expensive and thin. Trade an anchor down two classes and spread the difference across Depth and Sleeper.';
+  v.scrollIntoView({behavior:'smooth',block:'center'});
+});
+render();
+</script>
+</body>
+</html>
